@@ -1,7 +1,5 @@
 from fastapi import FastAPI, APIRouter
 from poiapi.routers import search
-from poiapi.persist import handler
-from poiapi.ln import ln
 
 app = FastAPI()
 main_router = APIRouter(prefix="/api/v1")
