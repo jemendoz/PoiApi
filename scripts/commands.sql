@@ -40,12 +40,12 @@ CREATE TABLE IF NOT EXISTS pois (
 CREATE TABLE IF NOT EXISTS coordenadas (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     latitud REAL NOT NULL CHECK (latitud >= -90 AND latitud <= 90),
-    longitud REAL NOT NULL CHECK (longitud >= -180 AND longitud <= 180),
+    longitud REAL NOT NULL CHECK (longitud >= -180 AND longitud <= 180)
 );
 
 CREATE TABLE IF NOT EXISTS poligonales (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    cerrada INTEGER NOT NULL DEFAULT 1 CHECK (cerrada IN (0, 1)),
+    cerrada INTEGER NOT NULL DEFAULT 1 CHECK (cerrada IN (0, 1))
 );
 
 CREATE TABLE IF NOT EXISTS coord_poligonal (
@@ -61,7 +61,7 @@ CREATE TABLE IF NOT EXISTS coord_poligonal (
 );
 
 CREATE TABLE IF NOT EXISTS tipos_zona (
-	nombre TEXT PRIMARY KEY,
+	nombre TEXT PRIMARY KEY
 );
 
 CREATE TABLE IF NOT EXISTS zonas (
@@ -73,7 +73,7 @@ CREATE TABLE IF NOT EXISTS zonas (
 	FOREIGN KEY (envolvente) REFERENCES poligonales(id)
 );
 
-CREATE TABLE IF NOT EXIST poi_zonas (
+CREATE TABLE IF NOT EXISTS poi_zonas (
 	id_poi INTEGER NOT NULL,
 	id_zona INTEGER NOT NULL,
 	PRIMARY KEY (id_poi,id_zona)
