@@ -19,3 +19,12 @@ class Fuente(PoI):
 
 class Contenedor(PoI):
     acepta: list[str]
+
+class ZoneType(BaseModel):
+    nombre: str
+
+class Zone(BaseModel):
+    ident: int
+    nombre: str
+    envolvente: Poligonal
+    tipo: ZoneType
