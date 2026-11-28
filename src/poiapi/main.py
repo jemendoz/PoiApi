@@ -8,7 +8,7 @@ main_router = APIRouter(prefix="/api/v1")
 # health check
 @main_router.get("/health")
 async def health_check():
-    return fastapi.Response({"message":"OK"})
+    return fastapi.Response("Health OK")
 
 # add segregated routers under main router
 main_router.include_router(search.router)

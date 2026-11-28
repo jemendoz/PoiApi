@@ -1,37 +1,91 @@
 import sqlite3
 from poiapi.models import models
 
+def _get_connection() -> tuple[sqlite3.Connection, sqlite3.Cursor]:
+    con: sqlite3.Connection = sqlite3.connect("data/database.db")
+    cur: sqlite3.Cursor = con.cursor()
+    return con,cur
+
 def create_database() -> None:
     """
     Runs the database creation script
     """
-    con: sqlite3.Connection = sqlite3.connect("data/database.db")
-    cur: sqlite3.Cursor = con.cursor()
+    con, cur = _get_connection()
     with open("scripts/commands.sql","r") as script:
         commands = script.read()
     cur.executescript(commands)
     cur.close()
     con.close()
 
+def get_coordenada_by_id(ident:int) -> models.Coordenada|None:
+    """
+    Retrieve coordinate by it's id
+    """
+    con, cur = _get_connection()
+    res = cur.execute(f"SELECT * FROM coordenadas WHERE id={ident}")
+    coord_data = res.fetchone()
+    cur.close()
+    con.close()
+    return models.Coordenada(
+            ident=coord_data[0],
+            latitud=coord_data[1],
+            longitud=coord_data[2]
+            )
+
+def get_poligonal_by_id(ident:int) -> models.Poligonal|None:
+    """
+    Retrieve poligonal by it's id
+    """
+    con, cur = _get_connection()
+    res = cur.execute(f"SELECT * FROM poligonales WHERE id={ident}")
+    polig_data = res.fetchone()
+    cur.close()
+    con.close()
+    return models.Poligonal(
+            ident=polig_data[0],
+            cerrada=polig_data[1]
+            )
+
+
 def get_poi_by_id(ident: int) -> models.PoI|None:
     """
-    Retrieve a PoI by its id
+    Retrieve a PoI by it's id
     """
-    con: sqlite3.Connection = sqlite3.connect("data/database.db")
-    cur: sqlite3.Cursor = con.cursor()
+    con, cur = _get_connection()
     res = cur.execute(f"SELECT * FROM pois WHERE id={ident}")
     poi_data = res.fetchone()
     if not poi_data:
         return None
-    coords_id = int(poi_data[2])
-    res = cur.execute(f"SELECT latitud,longitud FROM coordenadas WHERE id={coords_id}")
-    coord_data = res.fetchone()
+    coords = get_coordenada_by_id(poi_data[2])
+    if not coords:
+        return None
+    cur.close()
+    con.close()
     return models.PoI(
             ident=int(poi_data[0]), \
             nombre=poi_data[1], \
-            coords=models.Coordenada( \
-                ident=coords_id, \
-                latitud=float(coord_data[0]), \
-                longitud=float(coord_data[1])
-                )
+            coords=coords
             )
+
+def get_zone_by_id(ident:int) -> models.Zone|None:
+    """
+    Retrieve a zone by it's id
+    """
+    con, cur = _get_connection()
+    res = cur.execute(f"SELECT * FROM zonas WHERE id={ident}")
+    zone_data = res.fetchone()
+    if not zone_data:
+        return None
+    zonetype = models.ZoneType(nombre=zone_data[2])
+    envolvente = get_poligonal_by_id(zone_data[3])
+    if not envolvente:
+        return None
+    cur.close()
+    con.close()
+    return models.Zone(
+            ident=ident,
+            nombre=zone_data[1],
+            tipo=zonetype,
+            envolvente=envolvente
+            )
+
