@@ -20,7 +20,18 @@ def get_poi_by_id(ident: int) -> models.PoI|None:
     con: sqlite3.Connection = sqlite3.connect("data/database.db")
     cur: sqlite3.Cursor = con.cursor()
     res = cur.execute(f"SELECT * FROM pois WHERE id={ident}")
-    row = res.fetchone()
-    if not row:
+    poi_data = res.fetchone()
+    if not poi_data:
         return None
-    return models.PoI(ident=int(row[0]), nombre=row[1], latitud=float(row[2]), longitud=float(row[3]))
+    coords_id = int(poi_data[2])
+    res = cur.execute(f"SELECT latitud,longitud FROM coordenadas WHERE id={coords_id}")
+    coord_data = res.fetchone()
+    return models.PoI(
+            ident=int(poi_data[0]), \
+            nombre=poi_data[1], \
+            coords=models.Coordenada( \
+                ident=coords_id, \
+                latitud=float(coord_data[0]), \
+                longitud=float(coord_data[1])
+                )
+            )
