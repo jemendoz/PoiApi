@@ -68,7 +68,7 @@ CREATE TABLE IF NOT EXISTS zonas (
 	id INTEGER PRIMARY KEY AUTOINCREMENT,
 	nombre TEXT NOT NULL,
 	tipo_zona TEXT NOT NULL,
-	envolvente INTEGER NOT NULL,
+	envolvente INTEGER,
 	FOREIGN KEY (tipo_zona) REFERENCES tipos_zona(nombre),
 	FOREIGN KEY (envolvente) REFERENCES poligonales(id)
 );
