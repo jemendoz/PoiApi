@@ -1,16 +1,16 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 class Coordenada(BaseModel):
-    ident: int
+    ident: int = Field(serialization_alias="id")
     latitud: float
     longitud: float
 
 class Poligonal(BaseModel):
-    ident: int
+    ident: int = Field(serialization_alias="id")
     cerrada: bool
 
 class PoI(BaseModel):
-    ident: int
+    ident: int = Field(serialization_alias="id")
     nombre: str|None
     coords: Coordenada
 
@@ -24,7 +24,7 @@ class ZoneType(BaseModel):
     nombre: str
 
 class Zone(BaseModel):
-    ident: int
+    ident: int = Field(serialization_alias="id")
     nombre: str
-    envolvente: Poligonal
+    envolvente: Poligonal|None
     tipo: ZoneType

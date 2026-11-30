@@ -17,6 +17,17 @@ def create_database() -> None:
     cur.close()
     con.close()
 
+def dummy_data_load() -> None:
+    """
+    Load dummy data from script
+    """
+    con, cur = _get_connection()
+    with open("scripts/dummy.sql","r") as script:
+        commands = script.read()
+    cur.executescript(commands)
+    cur.close()
+    con.close()
+
 def get_coordenada_by_id(ident:int) -> models.Coordenada|None:
     """
     Retrieve coordinate by it's id
@@ -89,3 +100,40 @@ def get_zone_by_id(ident:int) -> models.Zone|None:
             envolvente=envolvente
             )
 
+def search_zone_by_name(name: str) -> list[models.Zone]:
+    """
+    Retrieve every zone whose's name contains the specified name
+    """
+    con, cur = _get_connection()
+    res = cur.execute(f"SELECT * FROM zonas WHERE instr(lower(nombre), lower('{name}'))")
+    res_list = []
+    for data in res.fetchall():
+        res_list.append(models.Zone(
+            ident=int(data[0]),
+            nombre=data[1],
+            envolvente=data[3],
+            tipo=models.ZoneType(nombre=data[2])))
+    cur.close()
+    con.close()
+    return res_list
+
+def search_poi_by_zone(zone: models.Zone) -> list[models.PoI]:
+    con, cur = _get_connection()
+    res = cur.execute(f"""
+    SELECT P.id, P.nombre, P.coordenadas
+    FROM pois as P
+    JOIN poi_zonas as PZ ON PZ.id_poi = P.id
+    JOIN zonas as Z ON PZ.id_zona = Z.id
+    WHERE Z.id = {zone.ident}
+    """)
+    res_list = []
+    for data in res.fetchall():
+        coordenadas = get_coordenada_by_id(int(data[2]))
+        assert not coordenadas is None # campo not null :P
+        res_list.append(models.PoI(
+            ident=int(data[0]),
+            nombre=data[1],
+            coords=coordenadas))
+    cur.close()
+    con.close()
+    return res_list

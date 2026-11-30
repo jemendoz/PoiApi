@@ -1,14 +1,40 @@
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, Query, Response
+from fastapi.encoders import jsonable_encoder
+from fastapi.responses import JSONResponse
 from poiapi.ln import ln
 
 router = APIRouter(prefix="/search")
 
-@router.get("/poi")
+@router.get("/poi_by_id")
 async def poi_by_id(ident: int = Query(alias="id")):
     result = ln.search_poi_by_id(ident)
-    return str(result)
 
-@router.get("/zone")
+    result_json = jsonable_encoder(result)
+
+    if result is None:
+        return JSONResponse(result_json,404)
+    else:
+        return JSONResponse(result_json,200)
+
+@router.get("/poi_by_zone")
+async def poi_by_zone(zone: str):
+    result = ln.search_poi_by_zone(zone)
+
+    result_json = jsonable_encoder(result)
+
+    if result is None:
+        return JSONResponse(result_json,404)
+    else:
+        return JSONResponse(result_json,200)
+
+@router.get("/zone_by_id")
 async def zone_by_id(ident: int = Query(alias="id")):
     result = ln.search_zone_by_id(ident)
-    return str(result)
+
+    result_json = jsonable_encoder(result)
+
+    if result is None:
+        return JSONResponse(result_json,404)
+    else:
+        return JSONResponse(result_json,200)
+
