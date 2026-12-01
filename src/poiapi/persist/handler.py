@@ -1,3 +1,4 @@
+from pydantic.v1.errors import NoneIsAllowedError
 import sqlite3
 from poiapi.models import models
 
@@ -43,10 +44,13 @@ def get_coordenada_by_id(ident:int) -> models.Coordenada|None:
             longitud=coord_data[2]
             )
 
-def get_poligonal_by_id(ident:int) -> models.Poligonal|None:
+def get_poligonal_by_id(ident:int|None) -> models.Poligonal|None:
     """
     Retrieve poligonal by it's id
     """
+    print(f"{ident=}")
+    if ident is None:
+        return None
     con, cur = _get_connection()
     res = cur.execute(f"SELECT * FROM poligonales WHERE id={ident}")
     polig_data = res.fetchone()
@@ -89,8 +93,6 @@ def get_zone_by_id(ident:int) -> models.Zone|None:
         return None
     zonetype = models.ZoneType(nombre=zone_data[2])
     envolvente = get_poligonal_by_id(zone_data[3])
-    if not envolvente:
-        return None
     cur.close()
     con.close()
     return models.Zone(
