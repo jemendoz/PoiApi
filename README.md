@@ -18,7 +18,7 @@ uv sync
 uv run fastapi dev
 
 # Opción 2: mantener el lock
-uv run --locked fastapi dev
+uv run --frozen fastapi dev
 ```
 
 _Nota_: Este código no está destinado a un deploy para uso público.
