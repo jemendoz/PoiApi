@@ -1,6 +1,6 @@
 import fastapi
 from fastapi import FastAPI, APIRouter
-from poiapi.routers import search
+from poiapi.routers import search, create
 
 app = FastAPI()
 main_router = APIRouter(prefix="/api/v1")
@@ -12,6 +12,7 @@ async def health_check():
 
 # add segregated routers under main router
 main_router.include_router(search.router)
+main_router.include_router(create.router)
 
 # add main router to app
 app.include_router(main_router)

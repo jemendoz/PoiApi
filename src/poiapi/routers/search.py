@@ -16,9 +16,9 @@ async def poi_by_id(ident: int = Query(alias="id")):
     else:
         return JSONResponse(result_json,200)
 
-@router.get("/poi_by_zone")
-async def poi_by_zone(zone: str):
-    result = ln.search_poi_by_zone(zone)
+@router.get("/zone_by_id")
+async def zone_by_id(ident: int = Query(alias="id")):
+    result = ln.search_zone_by_id(ident)
 
     result_json = jsonable_encoder(result)
 
@@ -27,9 +27,20 @@ async def poi_by_zone(zone: str):
     else:
         return JSONResponse(result_json,200)
 
-@router.get("/zone_by_id")
-async def zone_by_id(ident: int = Query(alias="id")):
-    result = ln.search_zone_by_id(ident)
+@router.get("/zone_by_name")
+async def zone_by_name(query:str):
+    result = ln.search_zone_by_name(query)
+
+    result_json = jsonable_encoder(result)
+
+    if result is None:
+        return JSONResponse(result_json,404)
+    else:
+        return JSONResponse(result_json,200)
+
+@router.get("/poi_by_zone")
+async def poi_by_zone(zone_id: int):
+    result = ln.search_poi_by_zone(zone_id)
 
     result_json = jsonable_encoder(result)
 

@@ -1,6 +1,6 @@
 from pydantic.v1.errors import NoneIsAllowedError
 import sqlite3
-from poiapi.models import models
+from poiapi.models import models, inputs
 
 def _get_connection() -> tuple[sqlite3.Connection, sqlite3.Cursor]:
     con: sqlite3.Connection = sqlite3.connect("data/database.db")
@@ -44,13 +44,10 @@ def get_coordenada_by_id(ident:int) -> models.Coordenada|None:
             longitud=coord_data[2]
             )
 
-def get_poligonal_by_id(ident:int|None) -> models.Poligonal|None:
+def get_poligonal_by_id(ident:int) -> models.Poligonal|None:
     """
     Retrieve poligonal by it's id
     """
-    print(f"{ident=}")
-    if ident is None:
-        return None
     con, cur = _get_connection()
     res = cur.execute(f"SELECT * FROM poligonales WHERE id={ident}")
     polig_data = res.fetchone()
@@ -92,7 +89,10 @@ def get_zone_by_id(ident:int) -> models.Zone|None:
     if not zone_data:
         return None
     zonetype = models.ZoneType(nombre=zone_data[2])
-    envolvente = get_poligonal_by_id(zone_data[3])
+    if not zone_data[3]:
+        envolvente = None
+    else:
+        envolvente = get_poligonal_by_id(zone_data[3])
     cur.close()
     con.close()
     return models.Zone(
@@ -110,10 +110,15 @@ def search_zone_by_name(name: str) -> list[models.Zone]:
     res = cur.execute(f"SELECT * FROM zonas WHERE instr(lower(nombre), lower('{name}'))")
     res_list = []
     for data in res.fetchall():
+        if not data[3]:
+            envolvente = None
+        else:
+            envolvente = get_poligonal_by_id(data[3])
+
         res_list.append(models.Zone(
             ident=int(data[0]),
             nombre=data[1],
-            envolvente=data[3],
+            envolvente=envolvente,
             tipo=models.ZoneType(nombre=data[2])))
     cur.close()
     con.close()
@@ -139,3 +144,31 @@ def search_poi_by_zone(zone: models.Zone) -> list[models.PoI]:
     cur.close()
     con.close()
     return res_list
+
+def create_coords(coords: inputs.InputCoord) -> int:
+    con, cur = _get_connection()
+    cur.execute(f"""
+    INSERT INTO coordenadas (latitud, longitud)
+    VALUES ({coords.latitud}, {coords.longitud})
+    """)
+    res = cur.execute("SELECT last_insert_rowid()")
+    return_id = res.fetchone()[0]
+    con.commit()
+    cur.close()
+    con.close()
+    return return_id
+
+def create_poi(poi: inputs.InputPoI) -> int:
+    con, cur = _get_connection()
+    coords_id = create_coords(poi.coordenadas)
+    cur.execute(f"""
+    INSERT INTO pois (nombre, coordenadas)
+    VALUES ('{poi.nombre}', {coords_id})
+    """)
+    res = cur.execute("SELECT last_insert_rowid()")
+    return_id = res.fetchone()[0]
+    con.commit()
+    cur.close()
+    con.close()
+    return return_id
+
