@@ -3,6 +3,9 @@ import sqlite3
 from poiapi.models import models, inputs
 
 def _get_connection() -> tuple[sqlite3.Connection, sqlite3.Cursor]:
+    """
+    Create a connection and cursos to the database, and return them
+    """
     con: sqlite3.Connection = sqlite3.connect("data/database.db")
     cur: sqlite3.Cursor = con.cursor()
     return con,cur
@@ -31,7 +34,7 @@ def dummy_data_load() -> None:
 
 def get_coordenada_by_id(ident:int) -> models.Coordenada|None:
     """
-    Retrieve coordinate by it's id
+    Retrieve coordinate by it's id.
     """
     con, cur = _get_connection()
     res = cur.execute(f"SELECT * FROM coordenadas WHERE id={ident}")
@@ -61,7 +64,7 @@ def get_poligonal_by_id(ident:int) -> models.Poligonal|None:
 
 def get_poi_by_id(ident: int) -> models.PoI|None:
     """
-    Retrieve a PoI by it's id
+    Retrieve a PoI by its id
     """
     con, cur = _get_connection()
     res = cur.execute(f"SELECT * FROM pois WHERE id={ident}")
@@ -81,7 +84,7 @@ def get_poi_by_id(ident: int) -> models.PoI|None:
 
 def get_zone_by_id(ident:int) -> models.Zone|None:
     """
-    Retrieve a zone by it's id
+    Retrieve a zone by its id
     """
     con, cur = _get_connection()
     res = cur.execute(f"SELECT * FROM zonas WHERE id={ident}")
@@ -125,6 +128,9 @@ def search_zone_by_name(name: str) -> list[models.Zone]:
     return res_list
 
 def search_poi_by_zone(zone: models.Zone) -> list[models.PoI]:
+    """
+    Retrieve all PoIs on a certain zone
+    """
     con, cur = _get_connection()
     res = cur.execute(f"""
     SELECT P.id, P.nombre, P.coordenadas
@@ -146,6 +152,9 @@ def search_poi_by_zone(zone: models.Zone) -> list[models.PoI]:
     return res_list
 
 def create_coords(coords: inputs.InputCoord) -> int:
+    """
+    Insert new coordinates into database, and return its id
+    """
     con, cur = _get_connection()
     cur.execute(f"""
     INSERT INTO coordenadas (latitud, longitud)
@@ -159,6 +168,9 @@ def create_coords(coords: inputs.InputCoord) -> int:
     return return_id
 
 def create_poi(poi: inputs.InputPoI) -> int:
+    """
+    Insert new PoI into database, and return its id
+    """
     con, cur = _get_connection()
     coords_id = create_coords(poi.coordenadas)
     cur.execute(f"""

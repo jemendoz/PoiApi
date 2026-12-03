@@ -11,11 +11,14 @@ de Sara Escalada, Jesús Mendoza, y Manuel Sánchez.
 ## Ejecución
 Para ejecutar un entorno de developer localmente usando uv, puedes hacer lo siguiente:
 ```sh
+# Opción 1: actualizar el lock
 # Sincronizar dependencias
 uv sync
-
 # Correr de forma local en entorno de dev
 uv run fastapi dev
+
+# Opción 2: mantener el lock
+uv run --locked fastapi dev
 ```
 
 _Nota_: Este código no está destinado a un deploy para uso público.

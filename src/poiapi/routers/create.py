@@ -8,6 +8,10 @@ router = APIRouter(prefix="/create")
 
 @router.post("/poi")
 async def create_poi(poi: inputs.InputPoI):
+    """
+    PoI creation endpoint. Returns a 200 response with the PoI if the creation was successful, or 
+    a 4xx with an error message
+    """
     response: tuple[int,models.PoI|str] = ln.create_poi(poi)
 
     if type(response[1]) == models.PoI:

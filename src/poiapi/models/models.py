@@ -1,3 +1,6 @@
+"""
+Models for internal data and responses.
+"""
 from pydantic import BaseModel, Field
 
 class Coordenada(BaseModel):
