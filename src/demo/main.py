@@ -58,7 +58,25 @@ def start():
             print("Resultado:", tag="+", tag_color="green")
             pprint(res.json())
         elif opcion == "5":
-            ...
+            print("Introduce el tipo de la zona [fuente,buzon,contenedor]: ", end="", tag=">", tag_color="yellow")
+            tipo = input()
+            print("Introduce un nombre para el punto: ", end="", tag=">", tag_color="yellow")
+            nombre = input()
+            print("Introduce las coordenadas [(+/-)x.xxxxxx (+/-)x.xxxxxx]: ", end="", tag=">", tag_color="yellow")
+            coordenadas = input().split(" ")
+
+            poi_dato = {
+                "tipo": tipo,
+                "nombre": nombre,
+                "coordenadas": {
+                    "latitud": float(coordenadas[0]),
+                    "longitud": float(coordenadas[1])
+                }
+            }
+            
+            res = requests.post(BASE_URL + f"create/poi", json=poi_dato)
+            print("Resultado:", tag="+", tag_color="green")
+            pprint(res.json())
         elif opcion == "0":
             exit()
 
