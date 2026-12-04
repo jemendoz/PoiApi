@@ -3,14 +3,6 @@ from print_color import print
 from pprint import pp as pprint
 
 BASE_URL = "http://127.0.0.1:8000/api/v1/"
-TEST_POI = {
-    "nombre": "Fuente chachi",
-    "tipo": "fuente",
-    "coordenadas": {
-        "latitud": 40.120434,
-        "longitud": -2.573953
-    }
-}
 
 def start():
     print("Demostración de la API", color="blue")
