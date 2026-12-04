@@ -8,12 +8,12 @@ def start():
     print("Demostración de la API", color="blue")
     while True:
         print("Que quieres hacer?", tag="?", tag_color="yellow")
-        print("Buscar un punto por ID", tag="1", tag_color="magenta")
-        print("Buscar una zona por ID", tag="2", tag_color="magenta")
-        print("Buscar una zona por nombre", tag="3", tag_color="magenta")
-        print("Buscar los puntos en una zona", tag="4", tag_color="magenta")
-        print("Crear nuevo punto", tag="5", tag_color="magenta")
-        print("Salir", tag="0", tag_color="magenta")
+        print("Buscar un punto por ID", tag="1", tag_color="cyan")
+        print("Buscar una zona por ID", tag="2", tag_color="cyan")
+        print("Buscar una zona por nombre", tag="3", tag_color="cyan")
+        print("Buscar los puntos en una zona", tag="4", tag_color="cyan")
+        print("Crear nuevo punto", tag="5", tag_color="cyan")
+        print("Salir", tag="0", tag_color="cyan")
         print("Opcion: ", end="", tag=">", tag_color="yellow")
         opcion = input()
         if opcion == "1":
